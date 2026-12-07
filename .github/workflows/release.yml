@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          # The oldest Ubuntu available, so that the binary runs with older glibc versions.
+          - os: ubuntu-22.04
+            binary: steam-tetris
+            asset: steam-tetris-linux
+          - os: windows-latest
+            binary: steam-tetris.exe
+            asset: steam-tetris-windows.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e . pyinstaller==6.22.3
+      - run: pyinstaller --onefile --console --name steam-tetris --paths src packaging/entry.py
+      - run: dist/${{ matrix.binary }} --version
+        shell: bash
+      - run: mv dist/${{ matrix.binary }} dist/${{ matrix.asset }}
+        shell: bash
+      - if: runner.os == 'Linux'
+        run: |
+          python packaging/build_zip.py
+          unzip -q dist/steam-tetris-python.zip -d "$RUNNER_TEMP/zip"
+          python -I "$RUNNER_TEMP/zip/steam-tetris/steam-tetris.py" --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            dist/${{ matrix.asset }}
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: |
+          python3 packaging/release_notes.py "$GITHUB_REF_NAME" > notes.md
+          (cd dist && sha256sum * > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Steam Tetris ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
