@@ -88,6 +88,21 @@ MOUNTS = """\
 
 
 @posix
+def test_same_library_under_two_paths_counts_once(world):
+    # Behaves like a disk that is mounted twice: different paths, same folder.
+    lib = world.add_library("lib2")
+    world.add_game(lib, 10)
+    twin = world.add_library("twin")
+    (twin / "steamapps" / "common").rmdir()
+    (twin / "steamapps").rmdir()
+    (twin / "steamapps").symlink_to(lib / "steamapps")
+    inventory = world.scan()
+    assert len(inventory.libraries) == 2
+    assert [(game.appid, game.blocked) for game in inventory.games] == [(10, None)]
+    assert any("dieselbe Bibliothek" in text for text in inventory.warnings)
+
+
+@posix
 def test_mountinfo_groups_btrfs_subvolumes():
     mounts = parse_mountinfo(MOUNTS)
     var, home = find_mount(mounts, "/var/lib"), find_mount(mounts, "/var/home/x")

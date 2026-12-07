@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 – 2026-12-07
+
+- Fix: a library on a disk that is mounted twice was counted twice, and its games could not be moved
+
 ## 0.1.0 – 2026-12-07
 
 First release.

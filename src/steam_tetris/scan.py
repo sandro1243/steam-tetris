@@ -229,6 +229,7 @@ def scan(config: Config, probe) -> Inventory:
     inventory = Inventory(root, [], [])
     disks: dict[str, Disk] = {}
     seen: set[str] = set()
+    folders: dict[tuple[int, int], Path] = {}  # identity of steamapps -> library
     for text in library_paths(root, inventory.warnings):
         real = os.path.normcase(os.path.realpath(text))
         if real in seen:
@@ -238,11 +239,20 @@ def scan(config: Config, probe) -> Inventory:
         try:
             steamapps = steamapps_of(path)
             info = probe.identify(steamapps) if steamapps else None
+            status = os.stat(steamapps) if steamapps else None
         except OSError:
             info = None
         if info is None:
             inventory.missing_libraries.append(text)
             continue
+        # The same folder under two paths, e.g. a disk that is mounted twice.
+        identity = (status.st_dev, status.st_ino)
+        if identity in folders:
+            inventory.warnings.append(
+                f"{path} ist dieselbe Bibliothek wie {folders[identity]}, wird nur einmal gezählt")
+            continue
+        if status.st_ino:
+            folders[identity] = path
         if info.key not in disks:
             disks[info.key] = Disk(
                 len(disks) + 1, info, config.buffer_for(info.total, info.system))
