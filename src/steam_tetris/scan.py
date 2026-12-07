@@ -75,7 +75,8 @@ def steam_candidates() -> list[Path]:
         return found
     home = Path.home()
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
-    return [data / "Steam", home / ".local/share/Steam", home / ".steam/steam", home / ".steam/root"]
+    return list(dict.fromkeys((
+        data / "Steam", home / ".local/share/Steam", home / ".steam/steam", home / ".steam/root")))
 
 
 def find_steam(config: Config) -> Path:

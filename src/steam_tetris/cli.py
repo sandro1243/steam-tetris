@@ -111,11 +111,15 @@ def parse_numbers(text: str, limit: int) -> list[int] | None:
     return list(dict.fromkeys(result))
 
 
+def require_no_journal(journal: Journal) -> None:
+    if journal.exists():
+        raise SteamTetrisError("Ein früheres Verschieben wurde unterbrochen. "
+                               "Bitte zuerst „steam-tetris recover“ ausführen.")
+
+
 def apply_plan(plan: Plan, config: Config, steam: Steam, journal: Journal) -> int:
     with journal.lock():
-        if journal.exists():
-            raise SteamTetrisError("Ein früheres Verschieben wurde unterbrochen. "
-                                   "Bitte zuerst „steam-tetris recover“ ausführen.")
+        require_no_journal(journal)
         print()
         if not confirm("Jetzt verschieben? Steam wird dafür beendet."):
             print("Abgebrochen, nichts verändert.")
@@ -234,7 +238,9 @@ def run_cleanup(args, config: Config, inventory: Inventory) -> int:
         return 1
     steam = Steam(inventory.steam_root, config)
     failed = 0
-    with Journal().lock():
+    journal = Journal()
+    with journal.lock():
+        require_no_journal(journal)
         for game in selected:
             name = report.clean(game.name)
             print(f"{name}: bitte im Steam-Fenster bestätigen …")
