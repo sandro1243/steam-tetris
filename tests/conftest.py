@@ -82,7 +82,8 @@ class World:
 
 @pytest.fixture
 def world(tmp_path):
-    return World(tmp_path / "welt")
+    # Resolved, because temporary folders on Windows may be 8.3 short names.
+    return World(tmp_path.resolve() / "welt")
 
 
 def tree(root: Path) -> dict:

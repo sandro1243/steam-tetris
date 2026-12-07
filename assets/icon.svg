@@ -8,7 +8,7 @@
     <g fill="#fb7185"><rect x="22" y="56" width="14" height="14" rx="3"/><rect x="22" y="70" width="14" height="14" rx="3"/><rect x="36" y="70" width="14" height="14" rx="3"/></g>
     <g fill="#34d399"><rect x="64" y="70" width="14" height="14" rx="3"/></g>
   </g>
-  <g fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="3 3"><path d="M51 69V57h12v12z"/></g>
+  <g fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="3 3"><path d="M51 83V71h12v12z"/></g>
   <rect x="24" y="106" width="52" height="8" rx="4" fill="#374151"/>
   <circle cx="90" cy="110" r="3.5" fill="#64748b"/><circle cx="102" cy="110" r="3.5" fill="#34d399"/>
 </svg>
