@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-tetris"
+dynamic = ["version"]
+description = "Redistribute Steam games between library folders to get free space in one piece"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["vdf==3.4"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+steam-tetris = "steam_tetris.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "steam_tetris.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -111,6 +111,10 @@ def remove_tree(path) -> None:
     path = long_path(path)
     if not os.path.lexists(path):
         return
+    if os.path.islink(path) or not os.path.isdir(path):
+        make_writable(path)
+        os.unlink(path)
+        return
     try:
         shutil.rmtree(path)
         return

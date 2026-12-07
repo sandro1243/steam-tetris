@@ -39,7 +39,7 @@ class DiskInfo:
     usable_target: bool = True
 
 
-@dataclass
+@dataclass(eq=False)
 class Disk:
     number: int
     info: DiskInfo
@@ -64,7 +64,7 @@ class Disk:
         return self.free - self.buffer
 
 
-@dataclass
+@dataclass(eq=False)
 class Library:
     path: Path
     steamapps: Path
@@ -73,7 +73,7 @@ class Library:
     problem: str | None = None
 
 
-@dataclass
+@dataclass(eq=False)
 class Game:
     appid: int
     name: str
@@ -90,7 +90,7 @@ class Game:
     has_symlinks: bool = False
 
 
-@dataclass
+@dataclass(eq=False)
 class Inventory:
     steam_root: Path
     libraries: list[Library]
@@ -103,7 +103,7 @@ class Inventory:
         return [game for library in self.libraries for game in library.games]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Move:
     game: Game
     target: Library
@@ -113,7 +113,7 @@ class Move:
         return self.game.library
 
 
-@dataclass
+@dataclass(eq=False)
 class Plan:
     moves: list[Move]
     disk: Disk | None  # where the space becomes available
